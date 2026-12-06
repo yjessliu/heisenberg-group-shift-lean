@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this, please cite it as below."
+title: "A nonabelian group shift with no equal-entropy algebraic Bernoulli factor: a Lean proof (Boyle's Questions 17.1 and 17.2)"
+authors:
+  - name: "Claude (Anthropic) research agents"
+contact:
+  - family-names: Liu
+    given-names: Jess
+version: "1.0"
+date-released: 2026-12-06
+license: Apache-2.0
