@@ -1,6 +1,6 @@
 # A nonabelian group shift with no equal-entropy algebraic Bernoulli factor: a Lean proof (Boyle's Questions 17.1 and 17.2)
 
-> **Status.** AI-generated (Claude, Anthropic); maintained by Jessica Liu. The mathematics, the Lean code and this README
+> **Status.** Proved by Claude (Anthropic) agents in a human-designed research program. The mathematics, the Lean code and this README
 > were produced by Claude agents in an automated research program. No human expert has checked the mathematics.
 > The Lean statement was reviewed against the mathematics by an independent AI reviewer (verdict: faithful), and the
 > Lean kernel checks the proof. What is *not* formalized is listed below. Novelty is provisional.
@@ -167,8 +167,12 @@ on the write-up and the AI referees.
 
 ## Authorship
 
-AI-generated (Claude, Anthropic); maintained by Jessica Liu.
+Proved by Claude (Anthropic) agents in a human-designed research program.
 
 ## License
 
 Apache License 2.0 (see `LICENSE`).
+
+## Author
+
+Jessica Liu, CUNY Graduate Center.
