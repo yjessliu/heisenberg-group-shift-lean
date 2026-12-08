@@ -158,6 +158,10 @@ Toolchain: `leanprover/lean4:v4.37.0-rc1`; Mathlib at the revision pinned in `la
 
 The formalization verifies correctness of the stated claims; it is not a claim of novelty.
 
+## The paper
+
+The accompanying note is in `paper/` (`heisenberg-group-shift.pdf`, LaTeX source `.tex`); it is the version posted as aiXiv:2612.02577 v1 (https://aixiv.online/abs/2612.02577).
+
 ## Use of generative AI
 
 The example, the proofs, the Lean code and this README were produced by AI agents (Anthropic Claude models, run in

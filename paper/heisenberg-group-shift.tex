@@ -1,0 +1,555 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{url}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+% Unnumbered boxes, so that the numbered results keep their numbers.
+\newtheorem*{defn}{Definition}
+\newtheorem*{wexample}{Worked example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Boxes (house style): definitions blue, main results orange, asides grey.
+\tcolorboxenvironment{definition}{colback=blue!3!white,colframe=blue!45!black,boxrule=0.5pt,arc=1mm,breakable}
+\tcolorboxenvironment{defn}{colback=blue!3!white,colframe=blue!45!black,boxrule=0.5pt,arc=1mm,breakable}
+\newtcolorbox{keyresult}{colback=orange!5!white,colframe=orange!70!black,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{inwords}{colback=gray!8!white,colframe=gray!8!white,boxrule=0pt,arc=0mm,fontupper=\small,breakable}
+\newtcolorbox{proofidea}{colback=gray!8!white,colframe=gray!8!white,boxrule=0pt,arc=0mm,fontupper=\small,breakable}
+
+\newcommand{\statusbox}[1]{\begin{center}\fbox{\begin{minipage}{0.94\linewidth}\small #1\end{minipage}}\end{center}}
+\newcommand{\statusline}[1]{\par\noindent{\footnotesize\textsf{Status: #1}}\par\medskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Heis}{\mathrm{Heis}}
+\newcommand{\Zp}{\mathbb{Z}/p}
+\newcommand{\cl}{\operatorname{cl}}
+
+\title{A nonabelian group shift of completely positive entropy with no equal-entropy algebraic Bernoulli factor (Boyle's Questions 17.1 and 17.2)}
+\author{Jessica Liu\thanks{Proved and written by Claude (Anthropic) agents; see the status box.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A group shift is a set of two-sided sequences in a finite group, closed under the site-by-site product, limits and shifting. The Bernoulli group shift $H^{\mathbb{Z}}$ (all sequences in a finite group $H$) has entropy $\log|H|$ (entropy: growth rate of the number of length-$n$ words). An algebraic factor map is an onto map respecting product, limits and shift. Boyle and Schraudner proved that every abelian (commutative) group shift has an algebraic factor map onto a Bernoulli group shift of equal entropy and, if it has completely positive entropy (c.p.e.: roughly, no nontrivial part is predictable), such maps in both directions. Boyle asked whether ``abelian'' is needed (Open problems in symbolic dynamics, 2008, Questions 17.1--17.2). It is. For a prime $p$, let $X_p$ be the sequences of Heisenberg triples, multiplied by $(a,b,c)(a',b',c')=(a+a',b+b',c+c'+ab')$ mod $p$, in which each $b$-entry equals the next site's $a$-entry. This is a nonabelian c.p.e.\ group shift of entropy $2\log p$ with no algebraic factor map onto a Bernoulli group shift of equal entropy, nor such maps both ways with any Bernoulli group shift. Key idea: every group with $p^2$ elements is abelian, so such a map ignores the $c$-entries, where all noncommutativity lives, leaving entropy $\log p$. For 17.1 only the equal-entropy reading is answered: $X_p$ maps onto $(\mathbb{Z}/p)^{\mathbb{Z}}$. Proved by Claude agents in a human-designed research program; checked by two AI referees, not by humans. Lean 4 proves the main claims for every prime $p$ (https://github.com/yjessliu/heisenberg-group-shift-lean), except entropy and c.p.e.; an independent review found the statement faithful, with caveats.
+\end{abstract}
+
+\statusbox{%
+\textbf{Result.} The c.p.e.\ group shift $X_p$ has no equal-entropy algebraic Bernoulli factor and is not weakly
+algebraically equivalent to any Bernoulli group shift (Theorems~\ref{thm:B}, \ref{thm:C}). Proved by Claude agents.\\
+\textbf{Lean.} Formalized for every prime $p$, with no extra hypotheses, no \texttt{sorry} and only the standard
+axioms: \url{https://github.com/yjessliu/heisenberg-group-shift-lean}. Entropy and c.p.e.\ are not formalized
+(Lean proves instead that there is no algebraic factor map onto $H^{\Z}$ with $|H|=p^2$ and that finitely supported
+points are dense), nor is $X_S$; an AI review found the statement faithful, with caveats (Section~\ref{sec:lean}).\\
+\textbf{Checked} by AI referees (Claude models); no human expert has checked it.\\
+\textbf{Novelty:} provisional; no earlier answer found, but some sources were not read (Section~\ref{sec:checked}).
+}
+
+%======================================================================
+\section*{Overview}
+
+\paragraph{The question in plain words.} Take a finite group $G$ and look at all two-sided sequences of elements of
+$G$, multiplied site by site. A \emph{group shift} is a set of such sequences that is closed under this product, closed
+under limits, and unchanged when every sequence is moved one step to the left. The simplest group shifts are the
+\emph{Bernoulli} ones, $H^{\Z}$: all sequences in a finite group $H$, with no constraint. Boyle and Schraudner showed
+that for \emph{abelian} group shifts the Bernoulli ones are, in a precise sense, the building blocks: every abelian
+group shift maps onto a Bernoulli group shift of the same entropy by a map that respects all the structure (an
+\emph{algebraic factor map}), and if the group shift has completely positive entropy (c.p.e.: roughly, it is
+``completely random''; see Section~\ref{sec:defs}) there are such maps in both
+directions. They and Boyle asked whether the word ``abelian'' can be dropped.
+
+\paragraph{The answer.} It cannot. For each prime $p$ there is a nonabelian group shift $X_p$, built from the
+Heisenberg group mod $p$ (triples $(a,b,c)$ mod $p$ with product $(a,b,c)(a',b',c')=(a+a',\,b+b',\,c+c'+ab')$), that is c.p.e., and that as a dynamical system, ignoring the group structure, is just the full shift on $p^2$
+symbols; yet it has no algebraic factor map onto a Bernoulli group shift of the same entropy, and it is not weakly
+algebraically equivalent (maps both ways) to any Bernoulli group shift.
+
+\begin{keyresult}
+\textbf{Main result, informally.} Let $X_p$ be the set of sequences of Heisenberg triples $(a,b,c)$ mod $p$ in which
+the $b$-entry at each site equals the $a$-entry at the next site. Then $X_p$ has entropy $\log p^2$, but every
+algebraic factor map from $X_p$ onto a Bernoulli group shift $H^{\Z}$ with $|H|=p^2$ would have to throw away the
+$c$-entries, which carry half of the entropy, and so cannot exist. The precise statements are Theorems~\ref{thm:B}
+and \ref{thm:C}.
+\end{keyresult}
+
+\paragraph{Why it matters.} Boyle and Schraudner's results \cite{BS} describe abelian group shifts up to algebraic
+factor maps in terms of Bernoulli ones, and Boyle listed the nonabelian case among the open problems of symbolic
+dynamics \cite{Boyle08}. The example shows that the nonabelian case is genuinely different, and it shows how: the
+obstruction is the commutator subgroup (the subgroup generated by all commutators $xyx^{-1}y^{-1}$), which is invisible to any invariant that ignores the group structure. Kitchens' classification
+\cite[Thm.~4.1]{BS} says that every group shift over $\Z$ is topologically conjugate to a Bernoulli shift times a
+finite group automorphism, and
+$X_p$ is topologically the full $p^2$-shift; only the group structure tells it apart from $(\Zp\times\Zp)^{\Z}$.
+
+\paragraph{The mechanism in one picture.} Figure~\ref{fig:chain} shows a point of $X_p$. The $a$- and $c$-entries
+can be chosen freely, and the $b$-entries are then forced; this is why $X_p$ looks like the full $p^2$-shift. In the
+Heisenberg group, commutators $xyx^{-1}y^{-1}$ (which equal the identity exactly when $x$ and $y$ commute) live in the $c$-entry only. A map onto an \emph{abelian} group shift sends every
+commutator to the identity, so it cannot see the $c$-entries, and what is left (the $a$-entries) carries only
+entropy $\log p$. Every group of order $p^2$ is abelian, so every Bernoulli group shift of entropy $\log p^2$ is
+abelian, and the map cannot be onto.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{site/.style={draw,rounded corners=2pt,minimum width=2.4cm,minimum height=0.8cm,font=\small}}
+\node[site] (m) at (0,0) {$(a_{n-1},\,b_{n-1},\,c_{n-1})$};
+\node[site] (n) at (4,0) {$(a_{n},\,b_{n},\,c_{n})$};
+\node[site] (q) at (8,0) {$(a_{n+1},\,b_{n+1},\,c_{n+1})$};
+\node at (-2.4,0) {$\cdots$};
+\node at (10.4,0) {$\cdots$};
+\draw[->,thick,blue!60!black] (0.2,0.45) to[bend left=35] node[above,font=\scriptsize] {$b_{n-1}=a_n$} (3.3,0.45);
+\draw[->,thick,blue!60!black] (4.2,0.45) to[bend left=35] node[above,font=\scriptsize] {$b_{n}=a_{n+1}$} (7.2,0.45);
+\node[font=\scriptsize] at (0,-0.65) {site $n-1$};
+\node[font=\scriptsize] at (4,-0.65) {site $n$};
+\node[font=\scriptsize] at (8,-0.65) {site $n+1$};
+\end{tikzpicture}
+\caption{A point of $X_p$: one Heisenberg triple at each integer site, linked by the rule $b_n=a_{n+1}$. The
+sequences $(a_n)$ and $(c_n)$ are free; the $b$-entries are copied from the next site. Commutators of points of $X_p$
+are nonzero only in the $c$-entries.}
+\label{fig:chain}
+\end{figure}
+
+\paragraph{Reading guide.} Section~\ref{sec:questions} quotes the questions and fixes the forms answered here.
+Section~\ref{sec:defs} gives the definitions, each followed by a small example with $p=2$. Section~\ref{sec:results}
+states the results, Section~\ref{sec:proofs} proves them (the core is the last paragraph of the proof of
+Theorem~\ref{thm:B}), and Section~\ref{sec:checked} records how this was checked: refereeing, the Lean
+formalization and the literature search.
+
+%======================================================================
+\section{The questions}\label{sec:questions}
+This section quotes the questions as they were posed and explains which readings are answered here.
+
+From \cite[Sec.~17]{Boyle08}:
+\begin{quote}
+\emph{``Question 17.1. Does every nonabelian group shift factor algebraically onto a Bernoulli group shift?''}\\
+\emph{``Question 17.2. Is every nonabelian group shift weakly algebraically equivalent to a Bernoulli group
+shift?''}\hfill\cite[Sec.~17]{Boyle08}
+\end{quote}
+We use the forms of the questions fixed by their context. Just before the questions,
+\cite{Boyle08} recalls the abelian results of \cite{BS}: abelian group shifts factor algebraically onto a
+Bernoulli group shift (of equal entropy, \cite[Thm.~6.5]{BS}), and abelian group shifts of completely
+positive entropy are weakly algebraically equivalent to one \cite[Thm.~7.1]{BS}. Right after Theorem~7.1 and
+an example, \cite{BS} write:
+\begin{quote}
+\emph{``We do not know if the abelian hypothesis in Theorem 7.1 is necessary.''}\hfill\cite[Sec.~7]{BS}
+\end{quote}
+Boyle's slides on the same paper state the equal-entropy form:
+\begin{quote}
+\emph{``The only result we know in this area for nonabelian group shifts is the existence of the equal
+entropy Bernoulli factor. So, for example: must a nonabelian group shift have an equal entropy algebraic
+Bernoulli factor?''}\hfill\cite[p.~19, Problem 3]{slides}
+\end{quote}
+(Here ``equal entropy Bernoulli factor'' refers to the \emph{topological} factor of \cite[Sec.~3]{BS}.) An
+\emph{algebraic Bernoulli factor} of a group shift is a Bernoulli group shift onto which it has an algebraic factor
+map (Section~\ref{sec:defs}). We answer:
+\begin{itemize}
+\item \textbf{17.1, equal-entropy form} (with or without a c.p.e.\ hypothesis): \emph{no}
+(Theorems~\ref{thm:S} and \ref{thm:B}).
+\item \textbf{17.2, c.p.e.\ form} (is the abelian hypothesis in \cite[Thm.~7.1]{BS} necessary?): \emph{yes,
+it is necessary} (Theorem~\ref{thm:C}).
+\end{itemize}
+\emph{Scope.} The weakest reading of 17.1, ``does every nonabelian group shift of positive entropy have
+\emph{some} nontrivial algebraic Bernoulli factor?'', is not refuted by $X_p$, which factors algebraically
+onto the full $p$-shift. The example $X_S$ of Theorem~\ref{thm:S} does refute it, but $X_S$ is not c.p.e.;
+the weakest reading for c.p.e.\ group shifts is not addressed in this note.
+
+\begin{inwords}
+\textbf{In words.} As printed, the two questions have trivial answers. The one-point group shift ($H$ trivial) is
+an algebraic Bernoulli factor of every group shift. And a finite nonabelian group $K$, placed in $K^{\Z}$ as the
+constant sequences, is a nonabelian group shift that is not weakly algebraically equivalent to any $H^{\Z}$: a map
+onto $H^{\Z}$ from a finite set forces $H$ to be trivial, and then no map from $H^{\Z}$ is onto $K$. Their context makes the intended forms clear: can one keep \emph{all} the entropy in an
+algebraic Bernoulli factor, as in the abelian case, and are c.p.e.\ group shifts weakly algebraically equivalent to
+Bernoulli ones, as in the abelian case? The answer to both is no in general, and the example $X_p$ shows it.
+\end{inwords}
+
+\paragraph{Summary.} We answer the equal-entropy form of 17.1 and the c.p.e.\ form of 17.2. The next section defines
+the objects in these questions.
+
+%======================================================================
+\section{Definitions}\label{sec:defs}
+This section defines group shifts, algebraic factor maps, entropy, c.p.e.\ and commutators, then the Heisenberg group
+and the two examples. We follow \cite{Boyle08,BS}, in dimension $d=1$. After each definition there is a small example
+whose numbers can be checked by hand; all of them were checked by hand while writing.
+
+The objects of study are sets of sequences that are at the same time groups, compact spaces and dynamical systems,
+with the three structures compatible.
+
+\begin{defn}[Group shifts]
+For a finite group $G$ (discrete topology), $G^{\Z}$ is the group of sequences with coordinatewise
+product and the product topology; $\sigma$ is the left shift, $(\sigma x)_n=x_{n+1}$.
+A \emph{group shift} is a closed subgroup $X\le G^{\Z}$ with $\sigma X=X$. (In \cite{Boyle08,BS} a group
+shift is an expansive action by automorphisms of a compact metrizable zero-dimensional group; every such
+action is algebraically conjugate to one of this form \cite[Sec.~17]{Boyle08}.)
+A \emph{Bernoulli group shift} is $H^{\Z}$ for a finite group $H$; its entropy is $\log|H|$.
+\end{defn}
+Here ``closed'' refers to the product topology: two sequences are close when they agree on a long window
+$[-r,r]$ around $0$.
+
+\begin{wexample}[Two group shifts over $\Z/2$]
+Take $G=\Z/2$. The whole group $(\Z/2)^{\Z}$ is a Bernoulli group shift. The set $X=\{x:\ x_n=x_{n+1}\text{ for all
+}n\}$ has exactly two points, the constant sequences $\bar0$ and $\bar1$; it is a subgroup ($\bar1+\bar1=\bar0$),
+it is closed (a finite set), and $\sigma\bar0=\bar0$, $\sigma\bar1=\bar1$. So $X$ is a group shift, but not a
+Bernoulli one.
+\end{wexample}
+
+To compare group shifts we use maps that respect all three structures at once.
+
+\begin{defn}[Algebraic factor maps]
+An \emph{algebraic factor map} $X\to Y$ is a continuous, surjective, shift-commuting group homomorphism.
+$X$ and $Y$ are \emph{weakly algebraically equivalent} if each is an algebraic factor of the other.
+\end{defn}
+An \emph{algebraic Bernoulli factor} of $X$ is a Bernoulli group shift $H^{\Z}$ onto which $X$ has an algebraic
+factor map. It is \emph{nontrivial} if $H$ is not the trivial group, and \emph{equal-entropy} if its entropy
+$\log|H|$ equals the entropy of $X$ (entropy is defined below).
+
+\begin{wexample}[A two-to-one factor map]
+The map $\varphi:(\Z/2)^{\Z}\to(\Z/2)^{\Z}$, $\varphi(x)_n=x_n+x_{n+1}$, is a homomorphism (it is additive), it is
+continuous (each output entry depends on two input entries), and $\varphi(\sigma x)=\sigma\varphi(x)$. It is onto:
+given $y$, put $x_0=0$ and solve $x_{n+1}=y_n-x_n$ forwards and $x_{n}=y_n-x_{n+1}$ backwards. Its kernel is the
+two-point group shift $\{\bar0,\bar1\}$ of the previous example. For instance $y=(\dots,0,1,0,0,\dots)$ (a single $1$
+at site $0$) comes from $x$ with $x_n=0$ for $n\le0$ and $x_n=1$ for $n\ge1$, and also from $x+\bar1$.
+
+Weak algebraic equivalence can fail for size reasons: the two-point group shift $\{\bar0,\bar1\}$ has no map onto
+the infinite set $(\Z/2)^{\Z}$, so the two are not weakly algebraically equivalent. (Theorem~\ref{thm:C} needs a
+finer argument, since there $X_p$ and $H^{\Z}$ are both infinite.)
+\end{wexample}
+
+The questions compare group shifts of the same ``size'', and size is measured by entropy: the exponential growth
+rate of the number of finite words. Completely positive entropy says that the system is random at every scale.
+
+\begin{defn}[Entropy and c.p.e.]
+$h(X)$ is topological entropy: $h(X)=\lim_n\frac1n\log|W_n(X)|$, where $W_n(X)$ is the set of words of
+length $n$ occurring in $X$.
+$X$ has \emph{completely positive entropy (c.p.e.)} if, with Haar measure, it has no nontrivial measurable
+factor of zero entropy.
+A point is \emph{homoclinic} if it equals the identity at all but finitely many coordinates. By
+\cite[Prop.~2.5(4)]{BS}, stated and proved there for possibly nonabelian group shifts, a group shift is c.p.e.\
+iff its homoclinic points are dense.
+\end{defn}
+Homoclinic points are also called \emph{finitely supported} points; this note uses both names for the same thing.
+
+\begin{wexample}[Entropy and homoclinic points]
+For $(\Z/2)^{\Z}$ every word occurs, so $|W_n|=2^n$ and $h=\log2$, as the formula $\log|H|$ says. Its homoclinic
+points (sequences with finitely many $1$'s) are dense: any $x$ agrees on $[-r,r]$ with the sequence that copies $x$
+there and is $0$ elsewhere. For the two-point group shift $\{\bar0,\bar1\}$, $|W_n|=2$ for every $n$, so $h=0$; its
+only homoclinic point is $\bar0$, which is not dense, and indeed it is not c.p.e.\ (it is itself a nontrivial factor
+of zero entropy).
+\end{wexample}
+
+Commutators measure how far a group is from being abelian; they are what any map into an abelian group must forget.
+
+\begin{defn}[Commutators]
+For a group $X$, $[x,y]=xyx^{-1}y^{-1}$, $[X,X]$ is the commutator subgroup, and $\cl[X,X]$ its closure.
+\end{defn}
+The commutator subgroup is the smallest normal subgroup with abelian quotient, so every homomorphism into an abelian
+group sends it to the identity. This is the only property of commutators that the proofs use.
+
+\paragraph{The Heisenberg group.} For a prime $p$, $\Heis(p)$ is the set of triples $(a,b,c)\in(\Zp)^3$ with
+\[ (a,b,c)(a',b',c')=(a+a',\ b+b',\ c+c'+ab'). \]
+The identity is $(0,0,0)$ and $(a,b,c)^{-1}=(-a,-b,-c+ab)$. The maps $(a,b,c)\mapsto a$ and $\mapsto b$ are
+homomorphisms to $\Zp$. One computes
+\[ [(a,b,c),(a',b',c')]=(0,0,ab'-a'b), \]
+so the centre and the commutator subgroup are both $\{(0,0,c)\}$. For $p=2$ this is the dihedral group of
+order~8.
+
+\begin{wexample}[Products in $\Heis(2)$]
+In $\Heis(2)$ we have $(1,0,0)(0,1,0)=(1,1,0+0+1\cdot1)=(1,1,1)$, while $(0,1,0)(1,0,0)=(1,1,0+0+0\cdot0)=(1,1,0)$; so $\Heis(2)$ is
+nonabelian, and the two products differ only in the $c$-entry. The commutator formula gives
+$[(1,0,0),(0,1,0)]=(0,0,1\cdot1-0\cdot0)=(0,0,1)$. Directly: $(1,0,0)^{-1}=(1,0,0)$ and $(0,1,0)^{-1}=(0,1,0)$ mod
+$2$, and $(1,1,1)(1,0,0)=(0,1,1)$, $(0,1,1)(0,1,0)=(0,0,1+0\cdot1)=(0,0,1)$. The inverse formula: $(1,1,0)^{-1}=
+(1,1,0+1)=(1,1,1)$, and indeed $(1,1,0)(1,1,1)=(0,0,0+1+1\cdot1)=(0,0,0)$ mod $2$.
+\end{wexample}
+
+\paragraph{The two examples.} We want a nonabelian group shift that, as a dynamical system, is as random as a full
+shift, but whose ``abelian part'' is small. In $\Heis(p)^{\Z}$ itself the abelian quotient $(\Zp\times\Zp)^{\Z}$
+still has entropy $\log p^2$, two thirds of the total. The constraint $b(x_n)=a(x_{n+1})$ below removes one free
+coordinate per site and, as the proofs show, leaves an abelian quotient of entropy $\log p$, half of the total. The
+second example $X_S$ is a simpler group shift, built from the symmetric group, used for the strongest negative
+statement (no nontrivial Bernoulli factor at all), at the cost of not being c.p.e.
+
+\begin{definition}
+\begin{align*}
+X_p&=\{x\in\Heis(p)^{\Z}:\ b(x_n)=a(x_{n+1})\text{ for all }n\},\\
+X_S&=\{x\in S_3^{\Z}:\ \operatorname{sgn}(x_n)\text{ is the same for all }n\}.
+\end{align*}
+\end{definition}
+
+\begin{inwords}
+\textbf{In words.} A point of $X_p$ is a chain of Heisenberg triples in which each $b$-entry is copied from the
+$a$-entry one step to the right (Figure~\ref{fig:chain}). A point of $X_S$ is a sequence of permutations of three
+letters that are either all even or all odd.
+\end{inwords}
+
+\begin{wexample}[Counting words, and one point of $X_2$]
+In $X_2$, a word of length $1$ is any element of $\Heis(2)$, so there are $8=2^{2\cdot1+1}$. A word $(x_0,x_1)$ of
+length $2$ has $x_0$ arbitrary ($8$ choices) and $x_1$ with $a(x_1)=b(x_0)$ and $b(x_1),c(x_1)$ free ($4$ choices), so
+there are $32=2^{2\cdot2+1}$, matching the count $p^{2n+1}$ in the proof of Theorem~\ref{thm:B}. The point with $a$-sequence $\delta_0$
+(a $1$ at site $0$ only) and all $c$-entries $0$ has $b(x_{-1})=a(x_0)=1$ and all other $b$-entries $0$, so
+$x_{-1}=(0,1,0)$, $x_0=(1,0,0)$ and $x_n=(0,0,0)$ otherwise; it reappears in the proof of Theorem~\ref{thm:B}. In $X_S$
+there are $6=2\cdot3$ words of length $1$ and $3\cdot3+3\cdot3=18=2\cdot3^2$ of length $2$ (both letters even, or
+both odd), matching $2\cdot3^n$.
+\end{wexample}
+
+\paragraph{Summary.} We have the objects; the next section states what is proved about them.
+
+%======================================================================
+\section{Results}\label{sec:results}
+This section states the three theorems: Theorem~\ref{thm:S} on $X_S$, Theorem~\ref{thm:B} (the equal-entropy form of
+17.1) and Theorem~\ref{thm:C} (the c.p.e.\ form of 17.2). Proofs are in Section~\ref{sec:proofs}.
+\begin{theorem}[$X_S$]\label{thm:S}
+$X_S$ is a nonabelian group shift of entropy $\log 3$ with no nontrivial algebraic Bernoulli factor. In
+particular it has no equal-entropy algebraic Bernoulli factor. It is not c.p.e.
+\end{theorem}
+\statusline{Proved here; confirmed by three AI referees. Not formalized.}
+
+\begin{inwords}
+\textbf{In words.} No algebraic factor map from $X_S$ onto $H^{\Z}$ exists unless $H$ is the trivial group. This
+refutes even the weakest reading of 17.1, but only for a group shift that is not c.p.e.
+\end{inwords}
+
+\begin{keyresult}
+\begin{theorem}[$X_p$, Question 17.1]\label{thm:B}
+Let $p$ be prime. Then $X_p$ is a nonabelian group shift; it is topologically conjugate to the full
+$p^2$-shift, so $h(X_p)=\log p^2$; it is c.p.e.; and $\cl[X_p,X_p]=C:=\{x:\ a(x_n)=b(x_n)=0\ \forall n\}$,
+the set of centre-valued sequences. There is no algebraic factor map from $X_p$ onto a Bernoulli group shift
+of entropy $\log p^2$.
+\end{theorem}
+\end{keyresult}
+\statusline{Proved here; confirmed by two AI referees. In Lean except entropy and c.p.e.\ (Section~\ref{sec:lean}).}
+
+\begin{inwords}
+\textbf{In words.} Topologically $X_p$ is indistinguishable from the full shift on $p^2$ symbols, and it is c.p.e.;
+but no map that also respects the group structure carries it onto a Bernoulli group shift with $p^2$ symbols. The
+closure of the commutator subgroup is exactly the set $C$ of centre-valued sequences.
+\end{inwords}
+
+\begin{keyresult}
+\begin{theorem}[Question 17.2]\label{thm:C}
+For every prime $p$ and every finite group $H$, $X_p$ and $H^{\Z}$ are not weakly algebraically equivalent.
+Hence the abelian hypothesis in \cite[Thm.~7.1]{BS} is necessary.
+\end{theorem}
+\end{keyresult}
+\statusline{Proved here; confirmed by two AI referees. First sentence in Lean as stated; the second also uses c.p.e.\ (Section~\ref{sec:lean}).}
+
+\begin{inwords}
+\textbf{In words.} There are no algebraic factor maps in both directions between $X_p$ and any Bernoulli group
+shift. Since $X_p$ is c.p.e., the abelian theorem of Boyle and Schraudner does not extend to nonabelian group shifts.
+\end{inwords}
+
+\begin{remark}[$\Z^d$]
+The same examples work in every dimension: $\{x\in\Heis(p)^{\Z^d}: b(x_v)=a(x_{v+e_1})\}$, and $X_S$ with
+$\Z^d$ in place of $\Z$; the arguments are unchanged. This remark was checked by one referee and is not
+formalized.
+\end{remark}
+
+\paragraph{Summary.} The heart of the note is the last sentence of Theorem~\ref{thm:B}; Theorem~\ref{thm:C} follows
+from it in a few lines. The next section gives the proofs.
+
+%======================================================================
+\section{Proofs}\label{sec:proofs}
+This section proves the three theorems, after two standard facts that all proofs use. It then gives a second proof of
+the key step that avoids entropy (the route taken in Lean), and closes with what the examples show.
+
+\begin{proofidea}
+\textbf{Idea of the proofs.} Two facts do all the work. (F1) A map onto an abelian group sends every commutator,
+and hence the whole closed commutator subgroup, to the identity. (F2) A factor map cannot create entropy. So if
+$X$ maps onto an abelian Bernoulli group shift, that map factors through the quotient $X/\cl[X,X]$, and the target
+can have at most the entropy of this quotient. For $X_p$ the closed commutator subgroup is the set $C$ of
+centre-valued sequences (the $c$-entries), and the quotient $X_p/C$ is the full shift on the $a$-entries, of entropy
+$\log p$. A Bernoulli group shift of entropy $\log p^2$ has an alphabet of order $p^2$, hence abelian, and so cannot be
+reached. For $X_S$ the quotient by the commutator subgroup has only two points, which rules out every abelian part
+of the target, and solvability rules out the rest.
+\end{proofidea}
+
+\paragraph{Two standard facts.}
+(F1) \emph{An algebraic factor map onto an abelian group kills $\cl[X,X]$}: it kills every commutator, and
+its kernel is closed. (F2) \emph{Factor maps do not raise entropy}: a continuous shift-commuting map is a
+sliding block code of some radius $r$, so $|W_n(Y)|\le|W_{n+2r}(X)|$.
+
+\begin{wexample}[Fact (F2) on a small map]
+For the map $\varphi(x)_n=x_n+x_{n+1}$ on $(\Z/2)^{\Z}$ from Section~\ref{sec:defs}, the output on $[0,n)$ depends on
+the input on $[0,n]$, a window of $n+1$ sites, so $|W_n(Y)|\le|W_{n+1}(X)|=2^{n+1}$. Dividing $\log$ by $n$ and letting
+$n\to\infty$ gives $h(Y)\le\log 2$: the extra site costs nothing in the limit. This is the whole content of (F2).
+\end{wexample}
+
+\paragraph{The symmetric-group example.} The first proof shows the method in its simplest form: compute the
+commutator subgroup, then see what abelian and solvable targets remain.
+
+\begin{proof}[Proof of Theorem~\ref{thm:S}]
+$X_S$ is the preimage of the constant sequences under the coordinatewise sign homomorphism, so it is a
+closed, shift-invariant subgroup; it contains the constant sequences, so it is nonabelian. It has $2\cdot3^n$
+words of length $n$, so $h=\log 3$. Let $\tau$ be the constant sequence of a transposition and $\alpha\in
+A_3^{\Z}$. Conjugation by a transposition inverts $A_3\cong\Z/3$, so $[\tau,\alpha]=\alpha^{-2}=\alpha$. Hence
+$A_3^{\Z}\subseteq[X_S,X_S]$, and since $X_S/A_3^{\Z}\cong\Z/2$ is abelian, $[X_S,X_S]=A_3^{\Z}$.
+
+Let $\varphi:X_S\to H^{\Z}$ be an algebraic factor map. Composing with $H^{\Z}\to(H^{ab})^{\Z}$ gives a map
+onto an abelian group, which by (F1) factors through $X_S/\cl[X_S,X_S]$, of order~2. So $(H^{ab})^{\Z}$ has
+at most two elements, hence $H^{ab}=1$: $H$ is perfect. On the other hand $X_S$ is solvable ($[X_S,X_S]$ is
+abelian), so its image $H^{\Z}$ is solvable, so $H$ is solvable. A perfect solvable group is trivial.
+
+$X_S$ is not c.p.e.: the sign map $X_S\to\Z/2$ is a nontrivial factor with the trivial shift action, of
+zero entropy.
+\end{proof}
+
+\noindent A check of the commutator step by hand: take the transposition $(12)$ and the $3$-cycle $\rho=(123)$. Then
+$(12)\rho(12)^{-1}=(213)=\rho^{-1}$, so $[(12),\rho]=(12)\rho(12)^{-1}\rho^{-1}=\rho^{-1}\rho^{-1}=\rho^{-2}=\rho$,
+since $\rho^3=1$. Applied site by site, this is $[\tau,\alpha]=\alpha$.
+
+\paragraph{The Heisenberg example.} The proof of Theorem~\ref{thm:B} has five parts: $X_p$ is a group shift; the
+coordinates $(a,c)$ make it a full shift; it is c.p.e.\ (two routes); its closed commutator subgroup is $C$; and the
+key step, no equal-entropy algebraic Bernoulli factor. Only the last part uses that $p$ is prime.
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+\emph{Group shift.} The map $x\mapsto(b(x_n)-a(x_{n+1}))_n$ is a continuous homomorphism
+$\Heis(p)^{\Z}\to(\Zp)^{\Z}$
+(a difference of homomorphisms into an abelian group), and $X_p$ is its kernel; the condition is
+shift-invariant. Nonabelian: see the commutator computed below.
+
+\emph{Full-shift coordinates.} A point $x\in X_p$ is determined by the free sequences $(a(x_n))_n$ and
+$(c(x_n))_n$, since $b(x_n)=a(x_{n+1})$. So $x\mapsto(a(x_n),c(x_n))_n$ is a shift-commuting homeomorphism
+of $X_p$ onto $((\Zp)^2)^{\Z}$, the full $p^2$-shift (it is not a homomorphism). Hence $h(X_p)=\log p^2$.
+Directly: $|W_n(X_p)|=p^{2n+1}$ (free $a_0,\dots,a_n$ and $c_0,\dots,c_{n-1}$).
+
+\emph{c.p.e., first route (Haar measure).} In the coordinates $(a,c)$, left multiplication by a fixed
+$x'\in X_p$ acts by $a_n\mapsto a_n+a'_n$ and $c_n\mapsto c_n+c'_n+a'_na_{n+1}$: a translation in $a$, then,
+for fixed $a$, a translation in $c$. Both preserve the uniform product measure on $((\Zp)^2)^{\Z}$, so this
+measure is left-invariant on $X_p$, hence it is Haar measure. So $(X_p,\text{Haar},\sigma)$ is isomorphic to
+the Bernoulli shift with $p^2$ equally likely symbols, which is a K-system and therefore has no nontrivial
+zero-entropy factor.
+
+\emph{c.p.e., second route (homoclinic points).} Every word $(x_0,\dots,x_n)$ of $X_p$ extends to a finitely
+supported point: put $x_{-1}=(0,a(x_0),0)$, $x_{n+1}=(b(x_n),0,0)$, and the identity elsewhere. So homoclinic
+points are dense, and \cite[Prop.~2.5(4)]{BS} gives c.p.e.
+
+\emph{Commutators.} For $x,y\in X_p$, $[x,y]_n=(0,0,\,a(x_n)b(y_n)-a(y_n)b(x_n))$, so every commutator lies in
+$C$, a closed subgroup; hence $\cl[X_p,X_p]\subseteq C$. Conversely, let $x$ have $x_{-1}=(0,1,0)$,
+$x_0=(1,0,0)$ and identity elsewhere (its $a$-sequence is $\delta_0$), and $y=\sigma^{-1}x$ (its
+$a$-sequence is $\delta_1$). At site $0$, $a(x_0)b(y_0)-a(y_0)b(x_0)=1\cdot1-0\cdot0=1$; at every other site the
+value is $0$. So $[x,y]$ is the central point with $c$-sequence $\delta_0$; in particular $X_p$ is
+nonabelian. Shifts and products of such points give every finitely supported point of $C$, which are dense
+in $C$. So $\cl[X_p,X_p]=C$. Moreover $C$ is the centre of $X_p$: if $z$ is central then for each $n$ the pair
+$(a(y_n),b(y_n))=(a(y_n),a(y_{n+1}))$, $y\in X_p$, takes every value in $(\Zp)^2$, which forces
+$a(z_n)=b(z_n)=0$. The map $x\mapsto(a(x_n))_n$ is an algebraic factor map $X_p\to(\Zp)^{\Z}$ with kernel
+$C$, so $X_p/C$ is the full $p$-shift, of entropy $\log p$.
+
+\emph{No equal-entropy algebraic Bernoulli factor.} Let $\varphi:X_p\to H^{\Z}$ be an algebraic factor map
+with $h(H^{\Z})=\log p^2$, i.e.\ $|H|=p^2$. Every group of order $p^2$ is abelian, so by (F1) $\varphi$ kills
+$C$ and factors through the compact quotient $X_p/C\cong(\Zp)^{\Z}$; the induced map is a continuous
+shift-commuting surjection $(\Zp)^{\Z}\to H^{\Z}$. By (F2), $\log p^2=h(H^{\Z})\le\log p$, a contradiction.
+\end{proof}
+
+\begin{inwords}
+\textbf{In words.} The $c$-entries of $X_p$ carry half of its entropy ($\log p$ of the total $\log p^2$), and the centre-valued sequences they form are
+exactly the closure of the commutator subgroup. Any group of order $p^2$ is abelian, so any algebraic factor map onto $H^{\Z}$ with $|H|=p^2$ forgets the
+$c$-entries; what remains, the $a$-entries, has too little entropy to fill $H^{\Z}$.
+\end{inwords}
+
+\noindent The commutator step can be checked against the worked example in Section~\ref{sec:defs}: the point $x$
+used above is the point of $X_2$ (for $p=2$) built there from the $a$-sequence $\delta_0$, and its shift
+$y=\sigma^{-1}x$ has $y_0=x_{-1}=(0,1,0)$ and $y_1=x_0=(1,0,0)$. The only site where both $x$ and $y$ are
+non-identity is $0$, where $x_0=(1,0,0)$ and $y_0=(0,1,0)$, and their commutator in $\Heis(2)$ was computed there to be
+$(0,0,1)$.
+
+\paragraph{An entropy-free version (the route used in Lean).} Let $\varphi:X_p\to H^{\Z}$ be an algebraic
+factor map. \emph{Window lemma:} the set $\{x:\varphi(x)_0=e\}$ is an open neighbourhood of the identity, so it
+contains all $x\in X_p$ equal to the identity on $[-r,r]$ for some $r$; if $x,x'$ agree on $[-r,r]$ then
+$\varphi(x^{-1}x')_0=e$, so $\varphi(x)_0=\varphi(x')_0$, and by shift-commutation $\varphi(x)|_{[0,n)}$ depends only on
+$x|_{[-r,n+r)}$. If $|H|=p^2$, then $H$ is abelian and $\varphi$ kills $C$. If $x,x'\in X_p$ have the same
+$a$-values on $[-r,n+r]$, then $x^{-1}x'$ is centre-valued on $[-r,n+r)$; let $z\in C$ equal $x^{-1}x'$ there
+and the identity elsewhere. Then $\varphi(xz)=\varphi(x)$ and $xz=x'$ on $[-r,n+r)$, so
+$\varphi(x)|_{[0,n)}=\varphi(x')|_{[0,n)}$. Counting, $|H|^n\le p^{n+2r+1}$, i.e.\ $p^{2n}\le p^{n+2r+1}$, false for
+$n=2r+2$. (The Lean proof of $\cl[X_p,X_p]\supseteq C$ also differs from the one above: it takes the commutator
+of a point with $a$-sequence $A$ and the constant point $(1,1,0)$, whose $c$-sequence is $A_n-A_{n+1}$.)
+
+\begin{wexample}[The counting with small numbers]
+Take $p=2$ and suppose the window radius is $r=0$, so $\varphi(x)|_{[0,n)}$ depends only on the $a$-values of $x$ on
+$[0,n]$, which take $2^{n+1}$ values. If $|H|=4$ the image has $|H|^n=4^n$ words of length $n$. At $n=2r+2=2$ this
+needs $16\le 2^3=8$, which is false. For general $r$ the left side $p^{2n}$ grows twice as fast (in the exponent) as
+the right side $p^{n+2r+1}$, and $n=2r+2$ is the first $n$ where $2n>n+2r+1$.
+\end{wexample}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+Suppose there are algebraic factor maps $X_p\to H^{\Z}$ and $H^{\Z}\to X_p$. By (F2) the entropies are equal,
+so $|H|=p^2$, and Theorem~\ref{thm:B} rules out the first map. (Independently, the second map is impossible:
+$H$ is abelian, so its image $X_p$ would be abelian.) Since $X_p$ is c.p.e.\ and not weakly algebraically
+equivalent to any Bernoulli group shift, the abelian hypothesis in \cite[Thm.~7.1]{BS} cannot be dropped.
+(The Lean proof avoids entropy here: the two window counts give $|H|^n\le p^{2(n+2r)+1}$ and
+$p^{2n+1}\le|H|^{n+2r'}$ for all $n$, so $|H|=p^2$.)
+\end{proof}
+
+\paragraph{What the examples show.} An algebraic factor map $X\to H^{\Z}$ forces
+$h(X/\cl[X,X])\ge\log|H^{ab}|$. For $X_p$ the abelian part has entropy $\log p$, too little for any group of
+order $p^2$. Kitchens' theorem \cite[Thm.~4.1]{BS} (a $\Z$ group shift is topologically conjugate to a
+Bernoulli shift times a finite group automorphism) cannot see this: $X_p$ is topologically a full shift.
+
+\paragraph{Where the hypotheses are used.} That $p$ is prime is used once, in ``every group of order $p^2$ is
+abelian'' (in the key step of Theorem~\ref{thm:B}, and through it in Theorem~\ref{thm:C}); the other parts of the
+proof of Theorem~\ref{thm:B} only use arithmetic mod $p$. The defining constraint $b(x_n)=a(x_{n+1})$ is used twice:
+it makes the $b$-entries redundant, so that $X_p$ is a full shift in the coordinates $(a,c)$, and it makes the
+abelian quotient $X_p/C$ a full shift on the $a$-entries alone, of entropy $\log p$ instead of $\log p^2$. The c.p.e.\
+property is not used to rule out the factor maps; it is needed only to say that the counterexample is c.p.e., that
+is, to read Theorem~\ref{thm:B} as an answer to 17.1 even for c.p.e.\ group shifts and Theorem~\ref{thm:C} as an
+answer to the c.p.e.\ form of 17.2.
+
+\paragraph{Summary.} All three theorems are proved. The last section says how they were checked.
+
+%======================================================================
+\section{How this was checked}\label{sec:checked}\label{sec:lean}\label{sec:novelty}
+
+\paragraph{Refereeing.} Two AI referees (Claude models) wrote their own proofs before reading ours and confirmed
+Theorems~\ref{thm:S}, \ref{thm:B} and \ref{thm:C}; a third confirmed Theorem~\ref{thm:S}. They were given the
+examples $X_p$ and $X_S$, so they checked the claims rather than finding the examples independently. By computer: for $p=2$,
+$n\le5$ and $p=3$, $n\le3$ the group of words of length $n$ of $X_p$ has $p^{2n+1}$ elements and commutator subgroup
+the $p^n$ central words; for $X_S$, $n\le4$, there are $2\cdot3^n$ words and the commutator subgroup is $A_3^n$.
+
+\paragraph{Lean.} \url{https://github.com/yjessliu/heisenberg-group-shift-lean} (Lean 4, Mathlib; toolchain
+\texttt{v4.37.0-rc1}), written by Claude agents, proves one proposition \texttt{HeisClaim} (stated in
+\texttt{Heis/Statement.lean}, which imports only Mathlib): for every prime $p$ and every finite group $H$,
+(1) $X_p$ is closed, shift-invariant and nonabelian; (2) $x\mapsto(a(x_n),c(x_n))_n$ is a shift-commuting
+homeomorphism onto the full $p^2$-shift; (3) $\cl[X_p,X_p]$ is the set of centre-valued sequences; (4) finitely
+supported points are dense; (5) if $|H|=p^2$ there is no algebraic factor map $X_p\to H^{\Z}$; (6) there are no
+algebraic factor maps both ways between $X_p$ and $H^{\Z}$. The only hypothesis is ``$p$ is prime''; the repository
+reports the axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} and no \texttt{sorry} (we did not
+rebuild it). Items 5, 6 and 3 use the alternative routes in Section~\ref{sec:proofs}. An independent AI review of the
+statement file (static) found it \emph{faithful, with caveats}: the definitions, the Heisenberg product and the range
+of $H$ match the note, and the statement is not vacuous. The caveats: entropy is not defined in Lean, so reading item~5
+as ``no equal-entropy factor'' uses $h(H^{\Z})=\log|H|$ and conjugacy invariance of entropy; c.p.e.\ follows from
+item~4 only by the cited \cite[Prop.~2.5(4)]{BS}, so the second sentence of Theorem~\ref{thm:C} rests on it; and the
+review did not check our readings of 17.1 and 17.2 (these rest on Section~\ref{sec:questions}). Proved only in this
+note: Theorem~\ref{thm:S}, the $\Z^d$ remark, the Haar-measure route to c.p.e., that $C$ is the centre, that $X_p/C$ is
+the full $p$-shift, $|W_n(X_p)|=p^{2n+1}$, and the worked examples.
+
+\paragraph{Novelty (provisional).} Searched, with no earlier answer found: aiXiv; arXiv listings of Boyle,
+Schraudner, Kitchens, Fagnani and Wibmer, and full-text searches; the eleven papers citing \cite{BS} on Semantic
+Scholar (five in full text); MathOverflow; web searches; Boyle's progress page for \cite{Boyle08} (last revised 2016,
+no entry on Section~17). \cite{BS} cite Fagnani and Kitchens and still state the question as open. The readings of
+the questions rest on the 2007 preprint of \cite{BS} (read in full) and \cite{slides} (read in part). Not read:
+Fagnani \cite{Fa} (the closest risk); Kitchens \cite{Ki}; Kitchens--Schmidt, ETDS 9 (1989); the published version of
+\cite{BS}; three papers citing \cite{BS} (2012, 2019, 2021); the nonabelian group-code literature (Forney--Trott 1993,
+Loeliger--Mittelholzer 1996). The tools ((F1), (F2), groups of order $p^2$ are abelian, \cite[Prop.~2.5(4)]{BS})
+are standard; what we did not find is the example $X_p$ (and $X_S$). Boyle listed both questions as open in 2008.
+
+\paragraph{Not claimed.} An answer to the weakest reading of 17.1 for c.p.e.\ group shifts (``some nontrivial
+algebraic Bernoulli factor''); a classification of the nonabelian group shifts with equal-entropy algebraic
+Bernoulli factors.
+
+\begin{thebibliography}{9}
+\bibitem{Boyle08} M.~Boyle, Open problems in symbolic dynamics, in: Geometric and Probabilistic Structures in
+Dynamics, Contemp.\ Math.\ 469 (2008) 69--118, Section~17.
+\bibitem{BS} M.~Boyle, M.~Schraudner, $\mathbb{Z}^d$ group shifts and Bernoulli factors, Ergodic Theory
+Dynam.\ Systems 28 (2008); preprint version of 27 August 2007 read.
+\bibitem{slides} M.~Boyle, $\mathbb{Z}^d$ group shifts (joint work with M.~Schraudner), lecture slides, PIMS,
+p.~19.
+\bibitem{Ki} B.~Kitchens, Expansive dynamics on zero-dimensional groups, Ergodic Theory Dynam.\ Systems 7
+(1987) 249--261 (not read).
+\bibitem{Fa} F.~Fagnani, Shifts on compact and discrete Lie groups: algebraic-topological invariants and
+classification problems, Adv.\ Math.\ 127 (1997) 283--306 (not read).
+\end{thebibliography}
+\end{document}
